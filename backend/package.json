@@ -1,0 +1,26 @@
+{
+  "name": "makale-oneri-backend",
+  "version": "1.0.0",
+  "description": "Akademik Makale Öneri & Atıf Ağı Sistemi - Backend API",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "seed": "node src/seed.js",
+    "test": "node --test tests/integration.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "csv-parser": "^3.0.0",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "helmet": "^7.1.0",
+    "joi": "^17.13.3",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb": "^6.8.0",
+    "neo4j-driver": "^5.23.0",
+    "uuid": "^10.0.0",
+    "winston": "^3.14.2"
+  }
+}

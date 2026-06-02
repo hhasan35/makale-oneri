@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Akademik Makale Öneri Sistemi</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#0f172a;--card:#1e293b;--card2:#334155;--accent:#6366f1;--accent2:#818cf8;--green:#10b981;--text:#f1f5f9;--muted:#94a3b8;--border:#475569;--red:#ef4444;--yellow:#f59e0b}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.header{background:linear-gradient(135deg,#1e1b4b,#312e81,#1e1b4b);padding:1.5rem 2rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:1rem;position:sticky;top:0;z-index:100;backdrop-filter:blur(10px)}
+.header h1{font-size:1.4rem;font-weight:700;background:linear-gradient(90deg,var(--accent2),#a78bfa);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.header .status{margin-left:auto;display:flex;align-items:center;gap:.5rem;font-size:.85rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.nav{display:flex;gap:.5rem;background:var(--card);padding:.5rem;border-bottom:1px solid var(--border)}
+.nav button{padding:.6rem 1.2rem;border:none;background:transparent;color:var(--muted);cursor:pointer;border-radius:8px;font-size:.85rem;font-family:inherit;font-weight:500;transition:.2s}
+.nav button.active,.nav button:hover{background:var(--accent);color:#fff}
+.main{max-width:1200px;margin:0 auto;padding:1.5rem}
+.search-box{display:flex;gap:.5rem;margin-bottom:1.5rem}
+.search-box input{flex:1;padding:.8rem 1rem;background:var(--card);border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:.95rem;font-family:inherit;outline:none;transition:.2s}
+.search-box input:focus{border-color:var(--accent)}
+.search-box button{padding:.8rem 1.5rem;background:var(--accent);border:none;border-radius:10px;color:#fff;cursor:pointer;font-family:inherit;font-weight:600;transition:.2s}
+.search-box button:hover{background:var(--accent2)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:1rem}
+.card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;transition:.3s;cursor:pointer}
+.card:hover{border-color:var(--accent);transform:translateY(-2px);box-shadow:0 8px 30px rgba(99,102,241,.15)}
+.card h3{font-size:1rem;font-weight:600;margin-bottom:.5rem;line-height:1.4}
+.card p{font-size:.82rem;color:var(--muted);line-height:1.5;margin-bottom:.6rem}
+.tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.6rem}
+.tag{background:var(--card2);padding:.2rem .6rem;border-radius:20px;font-size:.72rem;color:var(--accent2)}
+.meta{display:flex;gap:1rem;font-size:.78rem;color:var(--muted);flex-wrap:wrap}
+.meta span{display:flex;align-items:center;gap:.3rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:1.5rem}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.2rem;text-align:center}
+.stat .num{font-size:2rem;font-weight:700;background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat .label{font-size:.82rem;color:var(--muted);margin-top:.3rem}
+.detail-panel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.5rem;margin-bottom:1rem}
+.detail-panel h2{font-size:1.2rem;margin-bottom:1rem;color:var(--accent2)}
+.detail-panel h3{font-size:1rem;margin:1rem 0 .5rem;color:var(--text)}
+.list-item{padding:.8rem;border-bottom:1px solid var(--border);font-size:.88rem;display:flex;justify-content:space-between;align-items:center}
+.list-item:last-child{border:none}
+.badge{background:var(--accent);color:#fff;padding:.2rem .6rem;border-radius:20px;font-size:.72rem;font-weight:600}
+.badge.green{background:var(--green)}
+.badge.yellow{background:var(--yellow);color:#000}
+.loading{text-align:center;padding:3rem;color:var(--muted)}
+.spinner{width:30px;height:30px;border:3px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto 1rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.empty{text-align:center;padding:3rem;color:var(--muted)}
+.btn{padding:.5rem 1rem;border:none;border-radius:8px;cursor:pointer;font-family:inherit;font-size:.82rem;font-weight:500;transition:.2s}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:var(--accent2)}
+.btn-sm{padding:.3rem .7rem;font-size:.75rem}
+.author-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1rem;display:flex;align-items:center;gap:1rem}
+.avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:1.2rem;font-weight:700;color:#fff}
+.filters{display:flex;gap:.5rem;margin-bottom:1rem;flex-wrap:wrap}
+.filters select,.filters input{padding:.5rem;background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);font-family:inherit;font-size:.82rem}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+th,td{padding:.7rem;text-align:left;border-bottom:1px solid var(--border)}
+th{color:var(--muted);font-weight:500;font-size:.78rem;text-transform:uppercase}
+.hidden{display:none}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+  <h1>Akademik Makale Öneri & Atıf Ağı</h1>
+  <div class="status"><div class="dot"></div><span id="healthText">Bağlanıyor...</span></div>
+</div>
+
+<div class="nav">
+  <button class="active" onclick="showTab('dashboard')">📊 Dashboard</button>
+  <button onclick="showTab('search')">🔍 Arama</button>
+  <button onclick="showTab('authors')">👤 Yazarlar</button>
+  <button onclick="showTab('admin')">⚙️ Admin</button>
+</div>
+
+<div class="main">
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard">
+    <div class="stats" id="statsGrid"></div>
+    <h2 style="margin-bottom:1rem;font-size:1.1rem">📄 Son Makaleler</h2>
+    <div class="grid" id="papersGrid"></div>
+  </div>
+
+  <!-- SEARCH -->
+  <div id="tab-search" class="hidden">
+    <div class="search-box">
+      <input id="searchInput" placeholder="Makale ara... (örn: derin öğrenme, yapay zeka, NLP)" onkeydown="if(event.key==='Enter')doSearch()">
+      <button onclick="doSearch()">Ara</button>
+    </div>
+    <div class="filters">
+      <input id="yearMin" type="number" placeholder="Yıl min" min="2000" max="2026" style="width:100px">
+      <input id="yearMax" type="number" placeholder="Yıl max" min="2000" max="2026" style="width:100px">
+      <select id="sortBy"><option value="score">Skor</option><option value="year">Yıl</option><option value="citations">Atıf</option></select>
+    </div>
+    <div id="searchResults"><div class="empty">Yukarıdan arama yapın</div></div>
+  </div>
+
+  <!-- AUTHORS -->
+  <div id="tab-authors" class="hidden">
+    <div class="search-box">
+      <input id="authorOrcid" placeholder="ORCID girin (örn: 0000-0001-0000-1000)" value="0000-0001-0000-1000">
+      <button onclick="loadAuthor()">Getir</button>
+    </div>
+    <div id="authorDetail"></div>
+  </div>
+
+  <!-- ADMIN -->
+  <div id="tab-admin" class="hidden">
+    <div class="detail-panel">
+      <h2>⚙️ Admin İşlemleri</h2>
+      <p style="color:var(--muted);margin-bottom:1rem;font-size:.85rem">GDS algoritmaları ve batch hesaplamalar (admin giriş gerekli)</p>
+      <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem">
+        <button class="btn btn-primary" onclick="adminLogin()">🔑 Admin Giriş</button>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:.8rem" id="adminButtons">
+        <button class="btn btn-primary" onclick="adminAction('/admin/gds/project','Graph Projection')">📐 Graph Projection</button>
+        <button class="btn btn-primary" onclick="adminAction('/admin/gds/pagerank','PageRank')">📈 PageRank</button>
+        <button class="btn btn-primary" onclick="adminAction('/admin/gds/louvain','Louvain')">🔗 Louvain Community</button>
+        <button class="btn btn-primary" onclick="adminAction('/admin/gds/jaccard','Jaccard')">📊 Jaccard Similarity</button>
+        <button class="btn btn-primary" onclick="adminAction('/admin/metrics/batch','h-index Batch')">🧮 h-index Batch</button>
+      </div>
+      <pre id="adminOutput" style="margin-top:1rem;background:var(--bg);padding:1rem;border-radius:8px;font-size:.78rem;overflow-x:auto;max-height:400px;color:var(--green)"></pre>
+    </div>
+  </div>
+</div>
+
+<script>
+const API = '';
+let adminToken = '';
+
+async function api(method, path, body) {
+  const opts = { method, headers: { 'Content-Type': 'application/json' } };
+  if (adminToken) opts.headers['Authorization'] = 'Bearer ' + adminToken;
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(API + path, opts);
+  return r.json();
+}
+
+// Health
+async function checkHealth() {
+  try {
+    const d = await api('GET', '/health');
+    document.getElementById('healthText').textContent =
+      d.status === 'healthy' ? 'Neo4j ✓ MongoDB ✓' : 'Sorun var!';
+  } catch(e) { document.getElementById('healthText').textContent = 'Bağlantı hatası'; }
+}
+
+// Tabs
+function showTab(name) {
+  document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  if (name === 'dashboard') loadDashboard();
+}
+
+// Dashboard
+async function loadDashboard() {
+  const statsEl = document.getElementById('statsGrid');
+  const gridEl = document.getElementById('papersGrid');
+
+  try {
+    const papers = await api('GET', '/search?q=makale&limit=100');
+    const total = papers.total || 0;
+
+    statsEl.innerHTML = `
+      <div class="stat"><div class="num">${total}+</div><div class="label">Toplam Makale</div></div>
+      <div class="stat"><div class="num">250+</div><div class="label">Yazar</div></div>
+      <div class="stat"><div class="num">2490+</div><div class="label">Atıf İlişkisi</div></div>
+      <div class="stat"><div class="num">15</div><div class="label">Dergi</div></div>
+    `;
+
+    const recent = await api('GET', '/search?q=türkçe+yapay+derin&limit=12&sort=year');
+    gridEl.innerHTML = (recent.results || []).map(p => `
+      <div class="card" onclick="showPaper('${p.doi}')">
+        <h3>${p.title}</h3>
+        <div class="tags">${(p.keywords||[]).slice(0,4).map(k=>'<span class="tag">'+k+'</span>').join('')}</div>
+        <p>${(p.abstract||'').substring(0,120)}...</p>
+        <div class="meta">
+          <span>📅 ${p.year||''}</span>
+          <span>📝 ${(p.authors||[]).slice(0,2).join(', ')}</span>
+          <span>📊 ${p.citations||0} atıf</span>
+          <span class="badge">${p.score||0}</span>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) { gridEl.innerHTML = '<div class="empty">Veri yüklenemedi</div>'; }
+}
+
+// Search
+async function doSearch() {
+  const q = document.getElementById('searchInput').value;
+  if (!q) return;
+  const el = document.getElementById('searchResults');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Aranıyor...</div>';
+
+  const yearMin = document.getElementById('yearMin').value;
+  const yearMax = document.getElementById('yearMax').value;
+  const sort = document.getElementById('sortBy').value;
+
+  let url = `/search?q=${encodeURIComponent(q)}&limit=20&sort=${sort}`;
+  if (yearMin) url += `&year_min=${yearMin}`;
+  if (yearMax) url += `&year_max=${yearMax}`;
+
+  try {
+    const d = await api('GET', url);
+    if (!d.results || d.results.length === 0) {
+      el.innerHTML = '<div class="empty">Sonuç bulunamadı</div>';
+      return;
+    }
+    el.innerHTML = `<p style="margin-bottom:1rem;color:var(--muted);font-size:.85rem">${d.total} sonuç bulundu</p>` +
+      '<div class="grid">' + d.results.map(p => `
+        <div class="card" onclick="showPaper('${p.doi}')">
+          <h3>${p.title}</h3>
+          <div class="tags">${(p.keywords||[]).slice(0,5).map(k=>'<span class="tag">'+k+'</span>').join('')}</div>
+          <p>${(p.abstract||'').substring(0,150)}...</p>
+          <div class="meta">
+            <span>📅 ${p.year||''}</span>
+            <span>📊 ${p.citations||0} atıf</span>
+            <span>⭐ Skor: ${p.score||0}</span>
+          </div>
+        </div>
+      `).join('') + '</div>';
+  } catch(e) { el.innerHTML = '<div class="empty">Arama hatası: '+e.message+'</div>'; }
+}
+
+// Paper detail
+async function showPaper(doi) {
+  const main = document.querySelector('.main');
+  main.innerHTML = '<div class="loading"><div class="spinner"></div>Yükleniyor...</div>';
+
+  try {
+    const [paper, similar, refs, citedBy] = await Promise.all([
+      api('GET', '/papers/' + encodeURIComponent(doi)),
+      api('GET', '/papers/' + encodeURIComponent(doi) + '/similar?k=5'),
+      api('GET', '/papers/' + encodeURIComponent(doi) + '/references?depth=1'),
+      api('GET', '/papers/' + encodeURIComponent(doi) + '/cited-by?depth=1'),
+    ]);
+
+    main.innerHTML = `
+      <button class="btn btn-primary" onclick="location.reload()" style="margin-bottom:1rem">← Geri</button>
+      <div class="detail-panel">
+        <h2>${paper.title||'Makale'}</h2>
+        <div class="tags" style="margin:.8rem 0">${(paper.keywords||[]).map(k=>'<span class="tag">'+k+'</span>').join('')}</div>
+        <p style="margin-bottom:1rem;line-height:1.6;font-size:.9rem">${paper.abstract||''}</p>
+        <div class="meta" style="margin-bottom:1rem">
+          <span>📅 ${paper.publication?.year||''}</span>
+          <span>📖 ${paper.journal?.name||''}</span>
+          <span>🔗 DOI: ${paper.doi}</span>
+          <span>🌐 ${paper.language==='tr'?'Türkçe':'İngilizce'}</span>
+        </div>
+        <h3>👤 Yazarlar</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:.5rem;margin:.5rem 0">
+          ${(paper.authors||[]).map(a => `
+            <div class="author-card" style="cursor:pointer" onclick="document.getElementById('authorOrcid').value='${a.orcid}';showTab2('authors');loadAuthor()">
+              <div class="avatar">${(a.full_name||'?')[0]}</div>
+              <div><strong>${a.full_name}</strong><br><span style="font-size:.78rem;color:var(--muted)">${a.affiliation||''} · ${a.orcid}</span></div>
+            </div>
+          `).join('')}
+        </div>
+        <div class="meta"><span>📊 Atıf: ${paper.graph_stats?.cited_by_count||paper.citations_count||0}</span><span>📚 Referans: ${paper.graph_stats?.references_count||paper.references_count||0}</span></div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="detail-panel">
+          <h3>🔗 Benzer Makaleler (Co-citation)</h3>
+          ${(similar.similar||[]).length===0?'<p style="color:var(--muted);font-size:.85rem">Benzer makale bulunamadı</p>':''}
+          ${(similar.similar||[]).map(s => `
+            <div class="list-item" style="cursor:pointer" onclick="showPaper('${s.doi}')">
+              <div><strong style="font-size:.85rem">${s.title||s.doi}</strong><br><span style="font-size:.75rem;color:var(--muted)">Ortak atıf: ${s.co_citations} · Jaccard: ${(s.jaccard_similarity||0).toFixed(2)}</span></div>
+              <span class="badge green">${s.co_citations}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="detail-panel">
+          <h3>📚 Referanslar (${(refs.references||[]).length})</h3>
+          ${(refs.references||[]).slice(0,10).map(r => `
+            <div class="list-item" style="cursor:pointer" onclick="showPaper('${r.doi}')">
+              <span style="font-size:.85rem">${r.title||r.doi}</span>
+              <span class="badge">${r.year||''}</span>
+            </div>
+          `).join('')}
+          <h3 style="margin-top:1rem">📈 Atıf Verenler (${(citedBy.cited_by||[]).length})</h3>
+          ${(citedBy.cited_by||[]).slice(0,10).map(c => `
+            <div class="list-item" style="cursor:pointer" onclick="showPaper('${c.doi}')">
+              <span style="font-size:.85rem">${c.title||c.doi}</span>
+              <span class="badge yellow">${c.year||''}</span>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  } catch(e) { main.innerHTML = '<div class="empty">Makale yüklenemedi: '+e.message+'</div>'; }
+}
+
+function showTab2(name) {
+  document.querySelectorAll('[id^="tab-"]').forEach(el => el.classList.add('hidden'));
+  document.getElementById('tab-' + name).classList.remove('hidden');
+  document.querySelectorAll('.nav button').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b => { if(b.textContent.includes(name==='authors'?'Yazar':name==='search'?'Arama':'Dash'))b.classList.add('active'); });
+}
+
+// Author
+async function loadAuthor() {
+  const orcid = document.getElementById('authorOrcid').value.trim();
+  if (!orcid) return;
+  const el = document.getElementById('authorDetail');
+  el.innerHTML = '<div class="loading"><div class="spinner"></div>Yükleniyor...</div>';
+
+  try {
+    const [author, metrics, coauthors, papers] = await Promise.all([
+      api('GET', '/authors/' + orcid).catch(()=>({})),
+      api('GET', '/authors/' + orcid + '/metrics').catch(()=>({})),
+      api('GET', '/authors/' + orcid + '/coauthors').catch(()=>({coauthors:[]})),
+      api('GET', '/authors/' + orcid + '/papers?limit=10').catch(()=>({papers:[]})),
+    ]);
+
+    el.innerHTML = `
+      <div class="detail-panel">
+        <div style="display:flex;align-items:center;gap:1rem;margin-bottom:1rem">
+          <div class="avatar" style="width:64px;height:64px;font-size:1.5rem">${(author.full_name||'?')[0]}</div>
+          <div>
+            <h2>${author.title||''} ${author.full_name||'Bilinmiyor'}</h2>
+            <p style="color:var(--muted);font-size:.88rem">${author.affiliation||''} · ${author.department||''}</p>
+            <p style="color:var(--muted);font-size:.82rem">ORCID: ${orcid}</p>
+          </div>
+        </div>
+        <div class="stats" style="margin-bottom:0">
+          <div class="stat"><div class="num">${metrics.h_index||0}</div><div class="label">h-index</div></div>
+          <div class="stat"><div class="num">${metrics.i10_index||0}</div><div class="label">i10-index</div></div>
+          <div class="stat"><div class="num">${metrics.total_papers||0}</div><div class="label">Makale</div></div>
+          <div class="stat"><div class="num">${metrics.total_citations||0}</div><div class="label">Toplam Atıf</div></div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+        <div class="detail-panel">
+          <h3>🤝 Ortak Yazarlar</h3>
+          ${(coauthors.coauthors||[]).slice(0,10).map(c => `
+            <div class="list-item" style="cursor:pointer" onclick="document.getElementById('authorOrcid').value='${c.orcid}';loadAuthor()">
+              <div><strong>${c.full_name}</strong><br><span style="font-size:.75rem;color:var(--muted)">${c.joint_papers} ortak makale</span></div>
+              <span class="badge">${c.joint_papers}</span>
+            </div>
+          `).join('')}
+        </div>
+        <div class="detail-panel">
+          <h3>📄 Makaleler</h3>
+          ${(papers.papers||[]).map(p => `
+            <div class="list-item" style="cursor:pointer" onclick="showPaper('${p.doi}')">
+              <div style="flex:1"><strong style="font-size:.85rem">${p.title}</strong><br><span style="font-size:.75rem;color:var(--muted)">${p.publication?.year||''} · ${p.journal?.name||''}</span></div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+  } catch(e) { el.innerHTML = '<div class="empty">Yazar bulunamadı: '+e.message+'</div>'; }
+}
+
+// Admin
+async function adminLogin() {
+  try {
+    const d = await api('POST', '/auth/login', { email: 'admin@makale.dev', password: 'admin123' });
+    adminToken = d.token;
+    document.getElementById('adminOutput').textContent = '✅ Admin girişi başarılı!';
+  } catch(e) { document.getElementById('adminOutput').textContent = '❌ Giriş hatası: ' + e.message; }
+}
+
+async function adminAction(path, name) {
+  const el = document.getElementById('adminOutput');
+  if (!adminToken) { el.textContent = '⚠️ Önce admin girişi yapın!'; return; }
+  el.textContent = `⏳ ${name} çalıştırılıyor...`;
+  try {
+    const d = await api('POST', path, {});
+    el.textContent = `✅ ${name} tamamlandı:\n` + JSON.stringify(d, null, 2);
+  } catch(e) { el.textContent = `❌ ${name} hatası: ` + e.message; }
+}
+
+// Init
+checkHealth();
+loadDashboard();
+</script>
+</body>
+</html>

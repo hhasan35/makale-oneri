@@ -1,0 +1,164 @@
+### Akademik Makale Öneri & Atıf Ağı Sistemi — API Test Requests
+### Base URL
+@baseUrl = http://localhost:3000
+@adminToken = {{login_admin.response.body.token}}
+@userToken = {{login_user.response.body.token}}
+
+### ========== HEALTH ==========
+
+### Health Check
+GET {{baseUrl}}/health
+
+### ========== AUTH ==========
+
+### Register User
+POST {{baseUrl}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "researcher@test.com",
+  "password": "test123456",
+  "username": "researcher1",
+  "full_name": "Dr. Test Araştırmacı"
+}
+
+### Login Admin
+# @name login_admin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@makale.dev",
+  "password": "admin123"
+}
+
+### Login User
+# @name login_user
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@makale.dev",
+  "password": "test123"
+}
+
+### ========== PAPERS ==========
+
+### Add Paper
+POST {{baseUrl}}/papers
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "doi": "10.1234/derg.2025.001",
+  "title": "Türkçe NLP için Transformer Modelleri",
+  "abstract": "Bu çalışmada, Türkçe doğal dil işleme görevleri için önceden eğitilmiş transformer modelleri incelenmektedir.",
+  "keywords": ["NLP", "Transformer", "BERT", "Türkçe"],
+  "authors": [
+    {
+      "orcid": "0000-0001-2345-6789",
+      "full_name": "Ayşe Demir",
+      "affiliation": "Bitlis Eren Üniversitesi",
+      "order": 1,
+      "corresponding": true
+    }
+  ],
+  "publication": {
+    "year": 2025,
+    "journal": "beufbd",
+    "volume": 14,
+    "issue": 2,
+    "pages": "45-62"
+  },
+  "references": [
+    {"doi": "10.1234/nips.2017.001", "title": "Attention Is All You Need", "year": 2017}
+  ],
+  "language": "tr"
+}
+
+### Get Paper Detail
+GET {{baseUrl}}/papers/10.10007/beufbd.2020.0003
+
+### Get Similar Papers
+GET {{baseUrl}}/papers/10.10007/beufbd.2020.0003/similar?k=10
+
+### Get References
+GET {{baseUrl}}/papers/10.10007/beufbd.2020.0003/references?depth=2
+
+### Get Cited-By
+GET {{baseUrl}}/papers/10.10007/beufbd.2020.0003/cited-by?depth=2
+
+### ========== SEARCH ==========
+
+### Full-text Search (Turkish)
+GET {{baseUrl}}/search?q=derin%20öğrenme&year_min=2020&limit=10
+
+### Search with journal filter
+GET {{baseUrl}}/search?q=yapay%20zeka&journal=beufbd&sort=citations
+
+### ========== AUTHORS ==========
+
+### Get Author Profile
+GET {{baseUrl}}/authors/0000-0001-0000-1000
+
+### Get Author Metrics (h-index)
+GET {{baseUrl}}/authors/0000-0001-0000-1000/metrics
+
+### Get Co-authors
+GET {{baseUrl}}/authors/0000-0001-0000-1000/coauthors
+
+### Get Author Papers
+GET {{baseUrl}}/authors/0000-0001-0000-1000/papers?limit=10
+
+### ========== ADMIN (GDS) ==========
+
+### Create Graph Projection
+POST {{baseUrl}}/admin/gds/project
+Authorization: Bearer {{adminToken}}
+
+### Run Jaccard Similarity
+POST {{baseUrl}}/admin/gds/jaccard
+Authorization: Bearer {{adminToken}}
+
+### Run PageRank
+POST {{baseUrl}}/admin/gds/pagerank
+Authorization: Bearer {{adminToken}}
+
+### Run Louvain Community Detection
+POST {{baseUrl}}/admin/gds/louvain
+Authorization: Bearer {{adminToken}}
+
+### Batch h-index Calculation
+POST {{baseUrl}}/admin/metrics/batch
+Authorization: Bearer {{adminToken}}
+
+### ========== USER RECOMMENDATIONS ==========
+
+### Record Paper View
+POST {{baseUrl}}/users/me/viewed/10.10007/beufbd.2020.0003
+Authorization: Bearer {{userToken}}
+
+### Get Recommendations
+GET {{baseUrl}}/users/me/recommendations
+Authorization: Bearer {{userToken}}
+
+### ========== BULK IMPORT ==========
+
+### Bulk Import Papers
+POST {{baseUrl}}/papers/bulk-import
+Authorization: Bearer {{userToken}}
+Content-Type: application/json
+
+{
+  "papers": [
+    {
+      "doi": "10.9999/bulk.2025.001",
+      "title": "Bulk Test Makale 1",
+      "abstract": "Test abstract",
+      "keywords": ["test"],
+      "authors": [{"orcid": "0000-0001-0000-1000", "full_name": "Test Author"}],
+      "publication": {"year": 2025, "journal": "beufbd"},
+      "references": []
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+node_modules/
+.env
+*.log
+neo4j-data/
+mongo-data/
+dist/
+.DS_Store
+Thumbs.db

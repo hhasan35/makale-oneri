@@ -1,0 +1,56 @@
+[
+  {
+    "doi": "10.10007/beufbd.2024.0001",
+    "title": "Türkçe Doğal Dil İşleme için BERT Tabanlı Duygu Analizi",
+    "abstract": "Bu çalışmada, Türkçe metinlerde duygu analizi için BERT tabanlı bir model önerilmektedir.",
+    "keywords": ["NLP", "BERT", "Duygu Analizi", "Türkçe"],
+    "authors": [{"orcid": "0000-0001-0001-1001", "full_name": "Ayşe Demir", "affiliation": "Bitlis Eren Üniversitesi"}],
+    "publication": {"year": 2024, "journal": "beufbd"},
+    "references": [{"doi": "10.10007/beufbd.2023.0010", "title": "Transformer Modelleri", "year": 2023}]
+  },
+  {
+    "doi": "10.10007/beufbd.2023.0010",
+    "title": "Transformer Modelleri ile Metin Sınıflandırma",
+    "abstract": "Transformer mimarisinin Türkçe metin sınıflandırma görevlerindeki performansı incelenmiştir.",
+    "keywords": ["Transformer", "Metin Sınıflandırma", "Derin Öğrenme"],
+    "authors": [{"orcid": "0000-0001-0002-1002", "full_name": "Mehmet Yılmaz", "affiliation": "ODTÜ"}],
+    "publication": {"year": 2023, "journal": "beufbd"},
+    "references": []
+  },
+  {
+    "doi": "10.10007/gujs.2024.0005",
+    "title": "Derin Öğrenme ile Görüntü Tanıma Sistemleri",
+    "abstract": "CNN tabanlı görüntü tanıma sistemlerinin medikal alanda uygulamaları.",
+    "keywords": ["CNN", "Görüntü Tanıma", "Derin Öğrenme", "Medikal"],
+    "authors": [
+      {"orcid": "0000-0001-0003-1003", "full_name": "Fatma Kaya", "affiliation": "Hacettepe Üniversitesi"},
+      {"orcid": "0000-0001-0004-1004", "full_name": "Ali Çelik", "affiliation": "Hacettepe Üniversitesi"}
+    ],
+    "publication": {"year": 2024, "journal": "gujs"},
+    "references": [{"doi": "10.10007/beufbd.2023.0010", "title": "Transformer Modelleri", "year": 2023}]
+  },
+  {
+    "doi": "10.10007/pajes.2024.0012",
+    "title": "IoT Tabanlı Akıllı Tarım Sistemleri için Makine Öğrenmesi",
+    "abstract": "Nesnelerin interneti ve makine öğrenmesi kullanılarak akıllı tarım sistemi geliştirilmiştir.",
+    "keywords": ["IoT", "Makine Öğrenmesi", "Akıllı Tarım", "Sensör"],
+    "authors": [{"orcid": "0000-0001-0005-1005", "full_name": "Zeynep Şahin", "affiliation": "Ege Üniversitesi"}],
+    "publication": {"year": 2024, "journal": "pajes"},
+    "references": []
+  },
+  {
+    "doi": "10.10007/saucis.2023.0008",
+    "title": "Siber Güvenlikte Anomali Tespiti için Derin Öğrenme Yaklaşımları",
+    "abstract": "Ağ trafiğinde anomali tespiti için LSTM ve CNN hibrit modeli önerilmektedir.",
+    "keywords": ["Siber Güvenlik", "Anomali Tespiti", "LSTM", "CNN"],
+    "authors": [
+      {"orcid": "0000-0001-0006-1006", "full_name": "Mustafa Öztürk", "affiliation": "Sakarya Üniversitesi"},
+      {"orcid": "0000-0001-0007-1007", "full_name": "Elif Aydın", "affiliation": "Sakarya Üniversitesi"}
+    ],
+    "publication": {"year": 2023, "journal": "saucis"},
+    "references": [
+      {"doi": "10.10007/beufbd.2024.0001", "title": "BERT Tabanlı Duygu Analizi", "year": 2024},
+      {"doi": "10.10007/gujs.2024.0005", "title": "Derin Öğrenme ile Görüntü Tanıma", "year": 2024}
+    ]
+  }
+]

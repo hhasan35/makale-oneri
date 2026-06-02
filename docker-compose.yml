@@ -1,0 +1,99 @@
+services:
+  neo4j:
+    image: neo4j:5.18-community
+    container_name: makale-neo4j
+    environment:
+      NEO4J_AUTH: neo4j/password123
+      NEO4J_PLUGINS: '["graph-data-science","apoc"]'
+      NEO4J_dbms_security_procedures_unrestricted: gds.*,apoc.*
+      NEO4J_dbms_security_procedures_allowlist: gds.*,apoc.*
+    ports:
+      - "17474:7474"
+      - "17687:7687"
+    volumes:
+      - neo4j-data:/data
+      - neo4j-logs:/logs
+      - ./init-neo.cypher:/var/lib/neo4j/import/init-neo.cypher
+    healthcheck:
+      test: ["CMD", "cypher-shell", "-u", "neo4j", "-p", "password123", "RETURN 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+    networks:
+      - makale-net
+
+  mongo:
+    image: mongo:7
+    container_name: makale-mongo
+    command: ["--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+      - ./init-mongo.js:/docker-entrypoint-initdb.d/init-mongo.js
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - makale-net
+
+  mongo-init-replica:
+    image: mongo:7
+    container_name: makale-mongo-init
+    depends_on:
+      mongo:
+        condition: service_healthy
+    entrypoint: >
+      mongosh --host mongo:27017 --eval '
+        try {
+          rs.initiate({ _id: "rs0", members: [{ _id: 0, host: "mongo:27017" }] });
+          print("Replica set initiated");
+        } catch(e) {
+          if (e.codeName === "AlreadyInitialized") {
+            print("Replica set already initialized");
+          } else {
+            throw e;
+          }
+        }
+      '
+    restart: "no"
+    networks:
+      - makale-net
+
+  backend:
+    build: ./backend
+    container_name: makale-backend
+    ports:
+      - "3001:3000"
+    depends_on:
+      neo4j:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+      mongo-init-replica:
+        condition: service_completed_successfully
+    environment:
+      PORT: 3000
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD: password123
+      MONGO_URL: mongodb://mongo:27017/papers?replicaSet=rs0&directConnection=true
+      JWT_SECRET: akademik-makale-oneri-super-secret-key-2025
+      NODE_ENV: production
+      LOG_LEVEL: info
+    networks:
+      - makale-net
+    restart: unless-stopped
+
+volumes:
+  neo4j-data:
+  neo4j-logs:
+  mongo-data:
+
+networks:
+  makale-net:
+    driver: bridge
